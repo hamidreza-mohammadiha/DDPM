@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>کوئری‌گیری داده، مصورسازی و داشبوردهای محصول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #0b1f3a;
+    --blue: #1d4ed8;
+    --teal: #0f766e;
+    --amber: #b45309;
+    --red: #b91c1c;
+    --ink: #111827;
+    --muted: #5b6475;
+    --line: #e2e8f0;
+    --page: #eef2f7;
+    --card-bg: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Vazirmatn", Tahoma, system-ui, sans-serif;
+    font-size: 15.5px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 0.12rem 0.42rem;
+    border-radius: 6px;
+    font-size: 0.85em;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* Progress Bar */
+  #progress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 5px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--teal), var(--blue));
+    z-index: 1000;
+    transition: width 0.2s ease;
+  }
+
+  /* Slide Containers */
+  .slide {
+    display: none;
+    min-height: 100vh;
+    padding: 46px 34px 90px;
+    width: 100%;
+  }
+
+  .slide.active {
+    display: block;
+  }
+
+  .slide-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    padding: 42px 44px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-inner::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 240px;
+    height: 6px;
+    background: linear-gradient(270deg, var(--teal), var(--blue));
+    border-bottom-left-radius: 6px;
+  }
+
+  /* Title Slide */
+  .title-slide {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    color: #ffffff;
+    align-items: center;
+    justify-content: center;
+    padding: 46px 34px;
+  }
+
+  .title-slide.active {
+    display: flex;
+  }
+
+  .title-box {
+    max-width: 960px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #bae6fd;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+
+  .title-box h1 {
+    font-size: 2.15rem;
+    font-weight: 900;
+    line-height: 1.35;
+    margin: 0 0 18px;
+    color: #ffffff;
+  }
+
+  .title-box h1 span {
+    display: block;
+    color: #7dd3fc;
+    font-weight: 700;
+    font-size: 1.45rem;
+    margin-top: 8px;
+  }
+
+  .title-box .sub {
+    font-size: 1.05rem;
+    color: #e2e8f0;
+    max-width: 740px;
+    margin: 0 auto 28px;
+    line-height: 1.8;
+  }
+
+  .title-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .title-meta .pill {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .title-author {
+    display: inline-block;
+    background: rgba(15, 118, 110, 0.35);
+    border: 1px solid #5eead4;
+    color: #ccfbf1;
+    padding: 7px 18px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  /* Typography & Header Elements */
+  .kpi-badge {
+    display: inline-block;
+    background: #eff6ff;
+    color: var(--blue);
+    border: 1px solid #bfdbfe;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-left: 10px;
+    margin-bottom: 10px;
+  }
+
+  .kicker {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--blue);
+    background: #eff6ff;
+    padding: 4px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+
+  .kicker.teal {
+    color: var(--teal);
+    background: #f0fdfa;
+  }
+
+  .kicker.amber {
+    color: var(--amber);
+    background: #fffbeb;
+  }
+
+  .kicker.red {
+    color: var(--red);
+    background: #fef2f2;
+  }
+
+  h2 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.4;
+    margin: 0 0 10px;
+    color: var(--navy);
+  }
+
+  .lede {
+    font-size: 1rem;
+    color: var(--muted);
+    margin: 0 0 26px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .small {
+    font-size: 0.82rem;
+    margin-top: 22px;
+    margin-bottom: 0;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  sup.cite {
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 0.75em;
+    margin-right: 2px;
+  }
+
+  /* Layouts */
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 22px;
+    align-items: start;
+    margin-bottom: 18px;
+  }
+
+  /* Cards */
+  .card {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    border-right: 4px solid var(--navy);
+  }
+
+  .card.blue {
+    border-right-color: var(--blue);
+    background: #f8faff;
+  }
+
+  .card.teal {
+    border-right-color: var(--teal);
+    background: #f4fbfa;
+  }
+
+  .card.amber {
+    border-right-color: var(--amber);
+    background: #fffdf7;
+  }
+
+  .card.red {
+    border-right-color: var(--red);
+    background: #fef8f8;
+  }
+
+  .card h4 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .card p {
+    margin: 0;
+    font-size: 0.93rem;
+    color: #334155;
+  }
+
+  /* Callouts */
+  .callout {
+    background: #f1f5f9;
+    border: 1px solid var(--line);
+    border-right: 5px solid var(--blue);
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin-top: 16px;
+    font-size: 0.94rem;
+  }
+
+  .callout.teal {
+    background: #f0fdfa;
+    border-color: #ccfbf1;
+    border-right-color: var(--teal);
+  }
+
+  .callout.amber {
+    background: #fffbeb;
+    border-color: #fde68a;
+    border-right-color: var(--amber);
+  }
+
+  .callout.red {
+    background: #fef2f2;
+    border-color: #fecaca;
+    border-right-color: var(--red);
+  }
+
+  .callout b {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--ink);
+    font-size: 0.98rem;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 18px;
+    font-size: 0.86rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  thead th {
+    background: #f1f5f9;
+    color: var(--navy);
+    font-weight: 800;
+    text-align: right;
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--line);
+  }
+
+  tbody td {
+    text-align: right;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody td strong {
+    color: var(--navy);
+  }
+
+  /* Chain */
+  .chain {
+    display: flex;
+    gap: 24px;
+    align-items: stretch;
+    margin: 18px 0;
+  }
+
+  .chain .step {
+    flex: 1;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    position: relative;
+  }
+
+  .chain .step:not(:last-child)::after {
+    content: "←";
+    position: absolute;
+    left: -19px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 900;
+    color: var(--blue);
+    font-size: 1.15rem;
+  }
+
+  .chain .step .n {
+    display: inline-block;
+    background: var(--blue);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 2px 9px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+
+  .chain .step h4 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    color: var(--navy);
+  }
+
+  .chain .step p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #334155;
+  }
+
+  /* Tree */
+  .tree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 14px 0 18px;
+  }
+
+  .tree .row {
+    display: flex;
+    gap: 14px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .tree .arrow {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--muted);
+    margin: 6px 0;
+  }
+
+  .tree .node {
+    border-radius: 10px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    text-align: center;
+    font-size: 0.9rem;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .tree .node.root {
+    background: var(--navy);
+    color: #ffffff;
+    font-weight: 800;
+    max-width: 520px;
+  }
+
+  .tree .node.l1 {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .tree .node.l2 {
+    background: #f0fdfa;
+    border-color: #99f6e4;
+    color: #115e59;
+  }
+
+  .tree .node.l3 {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+
+  /* Formula */
+  .formula {
+    direction: ltr;
+    text-align: center;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    padding: 16px 20px;
+    border-radius: 10px;
+    font-size: 0.98rem;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .formula .hl {
+    color: #38bdf8;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.14);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* Step Rows */
+  .step-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    padding: 12px 16px;
+    border-radius: 10px;
+  }
+
+  .step-row .num {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .step-row p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  /* Checklist */
+  ul.checklist {
+    list-style: none;
+    padding-right: 0;
+    margin: 12px 0 18px;
+  }
+
+  ul.checklist li {
+    position: relative;
+    padding-right: 28px;
+    margin-bottom: 10px;
+    font-size: 0.94rem;
+  }
+
+  ul.checklist li::before {
+    content: "✓";
+    position: absolute;
+    right: 0;
+    top: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ccfbf1;
+    color: var(--teal);
+    font-weight: 900;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Pills */
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .pill.blue {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .pill.teal {
+    background: #ccfbf1;
+    color: #115e59;
+  }
+
+  .pill.amber {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .pill.red {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  /* Links List */
+  ul.links {
+    list-style: none;
+    padding-right: 0;
+    margin: 12px 0;
+  }
+
+  ul.links li {
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+    font-size: 0.9rem;
+  }
+
+  ul.links li a {
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  ul.links li a:hover {
+    text-decoration: underline;
+  }
+
+  ul.links li .desc {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 3px;
+  }
+
+  /* Controls & Hint */
+  .controls {
+    position: fixed;
+    bottom: 20px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(11, 31, 58, 0.94);
+    color: #ffffff;
+    padding: 8px 12px;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    z-index: 999;
+  }
+
+  .controls button {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .controls button:hover:not(:disabled) {
+    background: var(--blue);
+  }
+
+  .controls button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  #count {
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0 8px;
+    min-width: 58px;
+    text-align: center;
+  }
+
+  .hint {
+    position: fixed;
+    bottom: 22px;
+    right: 24px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    z-index: 998;
+  }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .slide {
+      padding: 24px 14px 82px;
+    }
+
+    .slide-inner {
+      padding: 26px 20px 28px;
+    }
+
+    .grid2, .grid3, .two-col {
+      grid-template-columns: 1fr;
+    }
+
+    .chain {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chain .step:not(:last-child)::after {
+      display: none;
+    }
+
+    thead th, tbody td {
+      padding: 8px 9px;
+      font-size: 0.8rem;
+    }
+
+    .hint {
+      display: none;
+    }
+  }
+
+  /* Print */
+  @media print {
+    body {
+      background: #ffffff;
+    }
+
+    #progress, .controls, .hint {
+      display: none !important;
+    }
+
+    .slide {
+      display: block !important;
+      min-height: auto;
+      padding: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .title-slide {
+      display: flex !important;
+      min-height: 95vh;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .slide-inner {
+      box-shadow: none;
+      border: 1px solid #cbd5e1;
+      max-width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- SLIDE 1: TITLE -->
+<section class="slide active title-slide">
+  <div class="title-box">
+    <div class="eyebrow">راهنمای جامع تحلیل داده، مصورسازی و طراحی داشبورد</div>
+    <h1>
+      کوئری‌گیری داده، مصورسازی و داشبوردهای محصول
+      <span>از پرسش تحلیلی و کوئری‌های قابل‌اعتماد تا تصمیم‌های مبتنی بر شواهد</span>
+    </h1>
+    <p class="sub">
+      چارچوبی عملی و مستقل از ابزار برای مدیران محصول، تحلیلگران داده و مهندسان؛ با تمرکز بر ساخت کوئری‌های دقیق، انتخاب نمودارهای بدون خطای ادراکی و طراحی داشبوردهایی که به اقدام مشخص منجر می‌شوند.
+    </p>
+    <div class="title-meta">
+      <span class="pill">مخاطب: تیم‌های محصول، داده و مهندسی</span>
+      <span class="pill">سطح: کاربردی تا پیشرفته</span>
+      <span class="pill">مدت ارائه: ۴۵ دقیقه</span>
+      <span class="pill">۱۴ اسلاید تصمیم‌محور</span>
+    </div>
+    <div class="title-author">تدوین و طراحی: تیم راهبری داده و محصول</div>
+  </div>
+</section>
+
+<!-- SLIDE 2: DECISION-FIRST WORKFLOW -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">۰۱ / جریان کار تصمیم‌محور</span>
+    <h2>هر کوئری و داشبورد باید از «تصمیم» آغاز شود، نه از جدول‌های خام</h2>
+    <p class="lede">وقتی خروجی یک تحلیل به تغییر رفتار یا تخصیص منابع وصل نباشد، صرفاً هزینهٔ نگهداری ایجاد می‌کند.</p>
+
+    <div class="chain">
+      <div class="step">
+        <span class="n">گام ۱</span>
+        <h4>تعریف تصمیم و مالک</h4>
+        <p>مشخص کنید چه کسی با دیدن عدد اقدام می‌کند و آستانهٔ تغییر تصمیم کجاست.</p>
+      </div>
+      <div class="step">
+        <span class="n">گام ۲</span>
+        <h4>فرمول‌بندی فرضیه</h4>
+        <p>رابطهٔ مورد انتظار را پیش از دیدن داده بنویسید تا از سوگیری تأیید جلوگیری شود.</p>
+      </div>
+      <div class="step">
+        <span class="n">گام ۳</span>
+        <h4>کوئری با دانهٔ دقیق</h4>
+        <p>سطح تجمیع (کاربر، نشست یا سفارش) و پنجرهٔ زمانی را بدون نشت داده تعریف کنید.</p>
+      </div>
+      <div class="step">
+        <span class="n">گام ۴</span>
+        <h4>مصورسازی و اقدام</h4>
+        <p>نموداری بسازید که اختلاف یا روند را در کمتر از ۵ ثانیه آشکار کند.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card red">
+        <h4>الگوی ضدبهره: داشبوردِ «همه‌چیز برای همه‌کس»</h4>
+        <p>ساخت صفحه‌ای با ۱۸ نمودار بدون مالک مشخص؛ نرخ بازگشت نرخ‌گذاری (Pricing) ۲۰٪ افت می‌کند اما هیچ تیمی مسئولیت بررسی یا توقف آزمایش را نمی‌پذیرد.</p>
+      </div>
+      <div class="card teal">
+        <h4>معیار موفقیت عملیاتی</h4>
+        <p>هر ویجت داشبورد باید پاسخ یک پرسش «اگر X از آستانهٔ Y عبور کرد، اقدام Z انجام می‌شود» را بدهد؛ در غیر این صورت از نمای اصلی حذف می‌شود.</p>
+      </div>
+    </div>
+    <p class="small muted">مالک این چارچوب: مدیر محصول (PM) و تحلیلگر ارشد داده در مرحلهٔ تعریف نیازمندی‌های سنجش.</p>
+  </div>
+</section>
+
+<!-- SLIDE 3: QUERY HYGIENE & DATA GRAINS -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">۰۲ / بهداشت کوئری و سطح دانه</span>
+    <h2>تعیین سطح دانه (Grain) پیش از اتصال جدول‌ها از تورم کاذب متریک جلوگیری می‌کند</h2>
+    <p class="lede">بیشتر خطاهای عددی در گزارش‌های محصول ناشی از اتصال یک‌به‌چند (Fan-out) بین جدول رویدادها و جدول‌های ابعادی است.</p>
+
+    <div class="two-col">
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>خطای رایج در کوئری</th>
+              <th>علت ریشه‌ای</th>
+              <th>راه‌حل استاندارد</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>تورم مبلغ فروش</strong></td>
+              <td>اتصال مستقیم جدول سفارش‌ها به جدول آیتم‌های سبد پیش از جمع‌زدن</td>
+              <td>تجمیع هر جدول در CTE جداگانه در سطح <code>order_id</code> پیش از <code>JOIN</code></td>
+            </tr>
+            <tr>
+              <td><strong>نشت زمانی (Time Leakage)</strong></td>
+              <td>فیلتر کردن کاربران بر اساس وضعیت فعلی برای محاسبهٔ رفتار گذشته</td>
+              <td>استفاده از جدول‌های اسنپ‌شات روزانه یا فیلتر <code>event_time &lt;= cutoff</code></td>
+            </tr>
+            <tr>
+              <td><strong>نادیده گرفتن مقادیر <span class="ltr">NULL</span></strong></td>
+              <td>استفاده از <code>NOT IN</code> روی زیرکوئری دارای مقدار پوچ</td>
+              <td>جایگزینی با <code>NOT EXISTS</code> یا <code>LEFT JOIN ... WHERE id IS NULL</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="card amber">
+          <h4>مثال عددی: خطای اتصال یک‌به‌چند</h4>
+          <p>فرض کنید ۱,۰۰۰ سفارش با میانگین ارزش ۵۰۰ هزار تومان داریم (کل فروش واقعی: ۵۰۰ میلیون تومان). اگر هر سفارش به طور میانگین ۳ آیتم داشته باشد و پیش از جمع‌زدن <code>JOIN</code> بزنیم، <code>SUM(order_total)</code> عدد <strong>۱.۵ میلیارد تومان</strong> (۳ برابر واقعیت) را نشان می‌دهد.</p>
+        </div>
+        <div class="callout teal">
+          <b>قانون طلایی بازبینی کوئری</b>
+          پس از هر <code>JOIN</code>، تعداد ردیف‌های خروجی را با تعداد ردیف‌های جدول پایه مقایسه کنید؛ تغییر ناخواسته در شمارش ردیف نشانهٔ تغییر دانه است.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: COHORTS & FUNNELS -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker teal">۰۳ / تحلیل هم‌گروهی و قیف</span>
+    <h2>تحلیل هم‌گروهی (Cohort) افت واقعی نگهداشت را از رشد کاذب جذب جدا می‌کند</h2>
+    <p class="lede">میانگین‌های تجمیعی، کاهش کیفیت کاربران جدید را در پشت حجم بالای کاربران قدیمی پنهان می‌کنند.</p>
+
+    <div class="grid2">
+      <div class="card blue">
+        <h4>قیف تبدیل (Funnel) برای گلوگاه‌های فوری</h4>
+        <p>مناسب برای جریان‌های خطی مثل ثبت‌نام تا اولین خرید. شرط صحت: هر کاربر در بازهٔ زمانی مشخص (مثلاً ۲۴ ساعت) از گام اول به گام دوم برسد و ترتیب زمانی رویدادها حفظ شود.</p>
+      </div>
+      <div class="card teal">
+        <h4>ماتریس هم‌گروهی (Cohort) برای ارزش بلندمدت</h4>
+        <p>گروه‌بندی کاربران بر اساس هفته یا ماه اولین اقدام کلیدی و پیگیری نرخ بازگشت در دوره‌های <code>D1</code>، <code>D7</code> و <code>D30</code> برای سنجش اثر واقعی تغییرات محصول.</p>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>هم‌گروه ثبت‌نام</th>
+          <th>حجم گروه</th>
+          <th>هفته ۱</th>
+          <th>هفته ۲</th>
+          <th>هفته ۴</th>
+          <th>تفسیر تصمیم‌محور</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>مهر (قبل از تغییر)</strong></td>
+          <td>۱۲,۰۰۰</td>
+          <td>۴۲٪</td>
+          <td>۲۸٪</td>
+          <td>۲۱٪</td>
+          <td>خط پایهٔ پایدار محصول پیش از بازطراحی آنبوردینگ</td>
+        </tr>
+        <tr>
+          <td><strong>آبان (کمپین تخفیف)</strong></td>
+          <td>۲۵,۰۰۰</td>
+          <td>۳۱٪</td>
+          <td>۱۴٪</td>
+          <td>۸٪</td>
+          <td>رشد ۱۰۸٪ جذب، اما افت شدید نگهداشت؛ نیازمند بازنگری کانال جذب</td>
+        </tr>
+        <tr>
+          <td><strong>آذر (آنبوردینگ جدید)</strong></td>
+          <td>۱۴,۵۰۰</td>
+          <td>۴۹٪</td>
+          <td>۳۵٪</td>
+          <td>۲۷٪</td>
+          <td>بهبود ۶ درصدی در هفتهٔ چهارم؛ تأیید تعمیم جریان جدید به کل کاربران</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="small muted">تصمیم قابل‌اتخاذ: تیم رشد بودجهٔ کمپین تخفیف آبان را متوقف و منابع را به جریان آنبوردینگ آذر منتقل می‌کند.</p>
+  </div>
+</section>
+
+<!-- SLIDE 5: METRIC ARCHITECTURE & NORTH STAR -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kpi-badge">PRIMARY KPI</span>
+    <span class="kicker teal">۰۴ / معماری متریک‌ها</span>
+    <h2>متریک ستارهٔ شمال (North Star) بدون متریک‌های محافظ به بهینه‌سازی مخرب می‌انجامد</h2>
+    <p class="lede">هر متریک اصلی باید ارزش دریافت‌شده توسط کاربر را بسنجد و با شاخص‌های سلامت و کیفیت مهار شود.</p>
+
+    <div class="tree">
+      <div class="node root">ستارهٔ شمال: تعداد تیم‌های فعال هفتگی با حداقل ۳ گزارش به اشتراک‌گذاشته‌شده</div>
+      <div class="arrow">↓</div>
+      <div class="row">
+        <div class="node l1">اهرم ۱: نرخ فعال‌سازی<br><span class="small">ساخت اولین داشبورد در ۴۸ ساعت</span></div>
+        <div class="node l1">اهرم ۲: عمق تعامل<br><span class="small">میانگین کوئری‌های اجراشده به ازای تیم</span></div>
+        <div class="node l1">اهرم ۳: نرخ نگهداشت ماهانه<br><span class="small">بازگشت تیم در هفتهٔ چهارم</span></div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="row">
+        <div class="node l2">متریک محافظ کیفیت: نرخ خطای کوئری &lt; ۱.۵٪</div>
+        <div class="node l3">متریک محافظ سرعت: صدک ۹۵ زمان بارگذاری &lt; ۲.۵ ثانیه</div>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <b>مثال نقض: بهینه‌سازی یک‌بعدی</b>
+      ارسال ایمیل‌های تبلیغاتی روزانه ممکن است بازدید هفتگی را ۱۵٪ افزایش دهد، اما نرخ لغو اشتراک (Churn) را دو برابر می‌کند. متریک محافظ از اجرای چنین تغییراتی جلوگیری می‌کند.
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: LEADING VS LAGGING INDICATORS -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">۰۵ / شاخص‌های پیشرو و پسرو</span>
+    <h2>شاخص‌های پیشرو (Leading) و پسرو (Lagging) روی یک طیف زمانی قرار دارند</h2>
+    <p class="lede">متریک‌های پسرو نتیجهٔ نهایی کسب‌وکار را ثبت می‌کنند، اما برای اصلاح مسیر در طول فصل بیش از حد کند هستند.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ابعاد مقایسه</th>
+          <th>شاخص پیشرو (Leading)</th>
+          <th>شاخص پسرو (Lagging)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>حساسیت به تغییر</strong></td>
+          <td>بالا؛ طی چند روز پس از انتشار ویژگی تغییر می‌کند</td>
+          <td>پایین؛ نیازمند هفته‌ها یا ماه‌ها انباشت داده است</td>
+        </tr>
+        <tr>
+          <td><strong>قابلیت کنترل تیم</strong></td>
+          <td>مستقیم؛ تیم محصول می‌تواند مستقیماً روی آن آزمایش کند</td>
+          <td>غیرمستقیم؛ تحت تأثیر عوامل فصلی و رقبا قرار دارد</td>
+        </tr>
+        <tr>
+          <td><strong>نمونهٔ عددی در محصول</strong></td>
+          <td>نرخ تکمیل اتصال منبع داده در روز اول (هدف: ≥ ۶۵٪)</td>
+          <td>نرخ تمدید اشتراک سالانه پس از ۱۲ ماه (هدف: ≥ ۸۲٪)</td>
+        </tr>
+        <tr>
+          <td><strong>مالک تصمیم</strong></td>
+          <td>تیم محصول و مهندسی در چرخه‌های دوهفته‌ای</td>
+          <td>مدیریت ارشد و تیم مالی در بازبینی‌های فصلی</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="formula">
+      Retention_90d = f( <span class="hl">Activated_Users_Day1</span> , Weekly_Core_Actions , Support_Ticket_Rate )
+    </div>
+    <p class="small muted">نکتهٔ کلیدی: همبستگی بین شاخص پیشرو و پسرو باید هر فصل با تحلیل رگرسیون یا هم‌گروهی بازآزمایی شود تا از گسست رابطه اطمینان حاصل گردد.</p>
+  </div>
+</section>
+
+<!-- SLIDE 7: OBSERVATION VS CAUSALITY -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker amber">۰۶ / استنتاج و علیت</span>
+    <h2>تفکیک مشاهده، تفسیر و فرضیه مانع از تصمیم‌گیری بر پایهٔ همبستگی کاذب می‌شود</h2>
+    <p class="lede">داده‌های مشاهده‌ای فقط هم‌زمانی را نشان می‌دهند؛ برای اثبات علیت به طراحی آزمایش یا کنترل متغیرهای مخدوش‌گر نیاز است.</p>
+
+    <div class="step-row">
+      <span class="num">۱</span>
+      <p><b>مشاهده (Observation):</b> کاربرانی که از ویژگی «خروجی PDF» استفاده می‌کنند، ۲.۴ برابر بیشتر از سایر کاربران اشتراک خود را تمدید می‌کنند.</p>
+    </div>
+    <div class="step-row">
+      <span class="num">۲</span>
+      <p><b>تفسیر نادرست (سوگیری بقا):</b> نتیجه بگیریم که افزودن دکمهٔ خروجی PDF در همه‌جا باعث افزایش تمدید اشتراک می‌شود.</p>
+    </div>
+    <div class="step-row">
+      <span class="num">۳</span>
+      <p><b>فرضیهٔ جایگزین (متغیر مخدوش‌گر):</b> مدیران ارشدی که گزارش‌های هفتگی ارائه می‌دهند همزمان خریدار اصلی اشتراک هستند و به خروجی PDF نیاز دارند.</p>
+    </div>
+    <div class="step-row">
+      <span class="num">۴</span>
+      <p><b>آزمون و تصمیم (Decision):</b> اجرای آزمون A/B روی معرفی هوشمند خروجی PDF به کاربران جدید؛ تعمیم ویژگی تنها در صورت رشد معنادار نگهداشت (<code>p &lt; 0.05</code>).</p>
+    </div>
+
+    <div class="callout red">
+      <b>هشدار پارادوکس سیمپسون</b>
+      روند مثبت در کل داده می‌تواند در هر زیرگروه (مثلاً موبایل در برابر دسکتاپ) معکوس باشد. همیشه متریک‌های حیاتی را بر حسب پلتفرم و بخش مشتری تفکیک کنید.
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: VISUAL PERCEPTION PRINCIPLES -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">۰۷ / اصول ادراک بصری</span>
+    <h2>مغز انسان طول و موقعیت را با دقت بالایی مقایسه می‌کند، اما در مقایسهٔ زاویه و مساحت خطا دارد</h2>
+    <p class="lede">انتخاب کانال رمزگذاری بصری (Visual Encoding) تعیین می‌کند که مخاطب پیام داده را دقیق بخواند یا دچار خطای ادراکی شود.<sup class="cite">[1]</sup></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>رتبهٔ دقت ادراکی</th>
+          <th>کانال بصری</th>
+          <th>کاربرد مناسب</th>
+          <th>محدودیت و خطای رایج</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>۱ (بالاترین دقت)</strong></td>
+          <td>موقعیت روی مقیاس مشترک</td>
+          <td>نمودار نقطه‌ای، خطی و میله‌ای هم‌تراز</td>
+          <td>ازدحام نقاط در داده‌های بسیار پرتراکم</td>
+        </tr>
+        <tr>
+          <td><strong>۲ (دقت بالا)</strong></td>
+          <td>طول از خط مبنای صفر</td>
+          <td>نمودار میله‌ای عمودی یا افقی</td>
+          <td>بریدن محور عمودی (Non-zero baseline) مقیاس را تحریف می‌کند</td>
+        </tr>
+        <tr>
+          <td><strong>۳ (دقت متوسط)</strong></td>
+          <td>زاویه و شیب</td>
+          <td>نمودار دایره‌ای (حداکثر ۲ تا ۳ بخش)</td>
+          <td>تشخیص تفاوت بین ۲۲٪ و ۲۶٪ بدون برچسب عددی دشوار است</td>
+        </tr>
+        <tr>
+          <td><strong>۴ (دقت پایین)</strong></td>
+          <td>مساحت و شدت رنگ</td>
+          <td>نقشه‌های حرارتی (Heatmap) و نقشهٔ جغرافیایی</td>
+          <td>برای مقایسهٔ دقیق مقادیر عددی نامناسب است</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <b>نسبت داده به جوهر (Data-Ink Ratio)</b>
+      هر خط شبکهٔ پررنگ، سایهٔ سه‌بعدی یا کادر اضافی که اطلاعات جدیدی منتقل نمی‌کند باید حذف شود تا چشم مستقیماً روی الگوی داده متمرکز بماند.<sup class="cite">[2]</sup>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9: CHART SELECTION MATRIX -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker teal">۰۸ / انتخاب نوع نمودار</span>
+    <h2>نوع نمودار باید بر اساس رابطهٔ تحلیلی انتخاب شود، نه تنوع ظاهری</h2>
+    <p class="lede">استفاده از نمودار نامتناسب سرعت درک داشبورد را کاهش می‌دهد و احتمال تفسیر غلط را بالا می‌برد.<sup class="cite">[3]</sup></p>
+
+    <div class="grid2">
+      <div class="card blue">
+        <h4>روند در طول زمان ← نمودار خطی (Line Chart)</h4>
+        <p>بهترین انتخاب برای نمایش پیوستگی زمانی (مثلاً کاربران فعال روزانه در ۹۰ روز). حداکثر ۴ سری داده در یک قاب قرار دهید تا خطوط در هم گره نخورند.</p>
+      </div>
+      <div class="card teal">
+        <h4>مقایسهٔ دسته‌ها ← نمودار میله‌ای افقی</h4>
+        <p>وقتی نام دسته‌ها طولانی است (مثل نام ویژگی‌ها یا کانال‌های بازاریابی)، میلهٔ افقی خوانایی کامل برچسب‌ها را بدون چرخش متن فراهم می‌کند.</p>
+      </div>
+      <div class="card amber">
+        <h4>توزیع و چولگی ← هیستوگرام یا نمودار جعبه‌ای</h4>
+        <p>میانگین زمان پاسخ سرور (مثلاً ۳۰۰ میلی‌ثانیه) می‌تواند تأخیر ۵ ثانیه‌ای در ۵٪ درخواست‌ها را پنهان کند؛ توزیع را نشان دهید.</p>
+      </div>
+      <div class="card">
+        <h4>همبستگی دو متغیر ← نمودار پراکندگی (Scatter)</h4>
+        <p>برای بررسی رابطهٔ هزینهٔ جذب و ارزش طول عمر مشتری؛ افزودن خط روند و تفکیک رنگی گروه‌ها نقاط پرت را آشکار می‌کند.</p>
+      </div>
+    </div>
+
+    <p class="small muted">معیار جایگزینی: نمودار دایره‌ای با بیش از ۳ برش یا نمودار راداری را همواره با نمودار میله‌ای مرتب‌شده (از بزرگ به کوچک) جایگزین کنید.</p>
+  </div>
+</section>
+
+<!-- SLIDE 10: ANTI-PATTERNS IN VISUALIZATION -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker red">۰۹ / خطاهای رایج مصورسازی</span>
+    <h2>چهار تحریف بصری که اعتماد تصمیم‌گیرندگان را به داده‌ها از بین می‌برد</h2>
+    <p class="lede">حتی اگر کوئری SQL کاملاً صحیح باشد، ارائهٔ بصری نادرست می‌تواند نتیجهٔ معکوس به مخاطب منتقل کند.</p>
+
+    <div class="grid2">
+      <div class="card red">
+        <h4>۱. محور عمودی بریده‌شده در نمودار میله‌ای</h4>
+        <p>شروع محور از ۹۵٪ به جای ۰٪ باعث می‌شود رشد ۲ درصدی در نمودار میله‌ای به اندازهٔ ۴ برابر بزرگ‌تر دیده شود؛ بریدن محور فقط در نمودار خطی برای نمایش نوسان‌های ظریف مجاز است.</p>
+      </div>
+      <div class="card red">
+        <h4>۲. محور عمودی دوگانه (Dual-Axis)</h4>
+        <p>قرار دادن دو مقیاس مستقل در چپ و راست یک نمودار، محل تقاطع خطوط را مصنوعی می‌سازد و همبستگی کاذب القا می‌کند؛ دو نمودار هم‌تراز عمودی بسازید.</p>
+      </div>
+      <div class="card amber">
+        <h4>۳. رنگ‌آمیزی تزئینی بدون معنا</h4>
+        <p>اختصاص رنگ‌های متفاوت به هر میله در یک سری داده باعث سردرگمی می‌شود؛ از رنگ خاکستری خنثی برای زمینه و یک رنگ شاخص برای دادهٔ هدف استفاده کنید.</p>
+      </div>
+      <div class="card amber">
+        <h4>۴. نادیده گرفتن کوررنگی و کنتراست</h4>
+        <p>ترکیب قرمز و سبز خالص برای حدود ۸٪ از مردان قابل تفکیک نیست؛ از جفت‌های آبی/نارنجی یا سبزآبی/کهربایی به همراه آیکون یا الگوی خط‌چین استفاده کنید.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 11: PRODUCT DASHBOARD ARCHITECTURE -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">۱۰ / معماری داشبورد محصول</span>
+    <h2>چیدمان سلسله‌مراتبی داشبورد باید مسیر نگاه کاربر را در ۵ ثانیه هدایت کند</h2>
+    <p class="lede">داشبوردها بر اساس سطح تصمیم‌گیری به سه دستهٔ راهبردی، تحلیلی و عملیاتی تقسیم می‌شوند و نباید در یک صفحه ادغام شوند.<sup class="cite">[4]</sup></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>نوع داشبورد</th>
+          <th>مخاطب و مالک</th>
+          <th>بازهٔ به‌روزرسانی</th>
+          <th>ساختار اطلاعاتی</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>راهبردی (Executive)</strong></td>
+          <td>مدیران ارشد و سرپرستان محصول</td>
+          <td>هفتگی / ماهانه</td>
+          <td>۳ تا ۵ کارت KPI در بالا + مقایسه با هدف و دورهٔ قبل</td>
+        </tr>
+        <tr>
+          <td><strong>تحلیلی (Analytical)</strong></td>
+          <td>تحلیلگران داده و PMهای حوزه</td>
+          <td>روزانه</td>
+          <td>فیلترهای تعاملی، تحلیل هم‌گروهی، قیف تبدیل و تفکیک بخش‌ها</td>
+        </tr>
+        <tr>
+          <td><strong>عملیاتی (Operational)</strong></td>
+          <td>تیم‌های مهندسی، پشتیبانی و عملیات</td>
+          <td>بلادرنگ / ساعتی</td>
+          <td>وضعیت صف‌ها، خطاهای لحظه‌ای و هشدارهای عبور از آستانه</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout teal">
+      <b>الگوی چیدمان F-Pattern در راست‌به‌چپ</b>
+      مهم‌ترین شاخص‌های کلیدی (KPI Cards) را در ردیف بالا و سمت راست قرار دهید، روندهای زمانی را در بخش میانی بگذارید و جدول‌های جزئیات را به پایین صفحه منتقل کنید.
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 12: CONTEXT & ACTIONABILITY IN DASHBOARDS -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker teal">۱۱ / زمینه‌سازی و اقدام‌پذیری</span>
+    <h2>یک عدد به تنهایی هیچ اطلاعاتی ندارد؛ هر KPI نیازمند خط مبنا و هدف است</h2>
+    <p class="lede">گفتن اینکه «امروز ۴,۲۰۰ سفارش ثبت شد» بدون مقایسه با دیروز، میانگین هفتهٔ گذشته و هدف برنامه بی‌معناست.</p>
+
+    <div class="grid3">
+      <div class="card blue">
+        <h4>۱. مقایسهٔ زمانی (Δ)</h4>
+        <p>نمایش تغییر درصدی نسبت به دورهٔ مشابه قبل (مثلاً <span class="ltr">+8.4% WoW</span>) برای حذف اثر نوسانات روزهای هفته.</p>
+      </div>
+      <div class="card teal">
+        <h4>۲. خط هدف و آستانه</h4>
+        <p>رسم خط افقی هدف روی نمودار روند تا مشخص شود آیا وضعیت فعلی در محدودهٔ سبز، هشدار (کهربایی) یا بحران (قرمز) است.</p>
+      </div>
+      <div class="card amber">
+        <h4>۳. حاشیه‌نویسی رویدادها</h4>
+        <p>ثبت تاریخ انتشار نسخهٔ جدید، قطعی سرور یا شروع کمپین روی محور زمان تا علت پرش یا افت ناگهانی روشن شود.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>استاندارد شفافیت تعریف متریک</b>
+      در بخش راهنمای هر کارت داشبورد، فرمول محاسبه، منبع جدول، زمان آخرین به‌روزرسانی و نام مالک متریک را درج کنید تا جلسات به بحث بر سر صحت اعداد منحرف نشوند.
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 13: PRE-LAUNCH DASHBOARD CHECKLIST -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker amber">۱۲ / چک‌لیست کنترل کیفیت</span>
+    <h2>پیش از انتشار عمومی داشبورد، هر ۶ معیار فنی و ادراکی زیر را تأیید کنید</h2>
+    <p class="lede">این چک‌لیست از انتشار داشبوردهای کند، مبهم یا دارای تناقض آماری جلوگیری می‌کند.</p>
+
+    <ul class="checklist">
+      <li><strong>تطابق حسابرسی عددی:</strong> جمع کل مقادیر داشبورد با کوئری مرجع در انبار داده تا دقت اعشار مشخص مطابقت دارد.</li>
+      <li><strong>سرعت بارگذاری زیر ۳ ثانیه:</strong> کوئری‌های سنگین از طریق جدول‌های تجمیع‌شده (Materialized Views) پیش‌محاسبه شده‌اند.</li>
+      <li><strong>حداکثر ۶ تا ۸ ویجت در هر نما:</strong> برای جلوگیری از بار شناختی، جزئیات فرعی به صفحات زیرمجموعه (Drill-down) منتقل شده‌اند.</li>
+      <li><strong>مدیریت حالت‌های خالی و خطا:</strong> در صورت نبود داده در بازهٔ فیلترشده، پیام راهنما به جای نمودار شکسته یا عدد صفر کاذب نمایش داده می‌شود.</li>
+      <li><strong>برچسب‌گذاری مستقیم و واحدهای شفاف:</strong> واحد تمام اعداد (تومان، درصد، ثانیه، کاربر) در عنوان محور یا کارت ذکر شده است.</li>
+      <li><strong>تست موبایل و چاپ:</strong> جدول‌ها و کارت‌ها در صفحه‌نمایش کوچک بدون بریدگی افقی خوانا هستند.</li>
+    </ul>
+
+    <p class="small muted">مسئول تأیید نهایی: بازبینی همتا (Peer Review) میان یک مهندس داده و یک مدیر محصول پیش از اشتراک‌گذاری لینک.</p>
+  </div>
+</section>
+
+<!-- SLIDE 14: REFERENCES & RESOURCES -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">۱۳ / منابع و ارجاعات علمی</span>
+    <h2>منابع معتبر برای تعمیق در طراحی داشبورد، ادراک بصری و مهندسی تحلیل</h2>
+    <p class="lede">مجموعه‌ای از منابع کلاسیک و مستندات فنی برای استانداردسازی کوئری‌نویسی و مصورسازی در تیم‌های محصول.</p>
+
+    <ul class="links">
+      <li>
+        <a href="https://www.edwardtufte.com/tufte/books_vdqi" target="_blank" rel="noopener">[1][2] Edward Tufte — The Visual Display of Quantitative Information</a>
+        <span class="desc">مرجع بنیادین اصول نسبت داده به جوهر، حذف شلوغی بصری و یکپارچگی گرافیکی در نمایش داده‌های کمی.</span>
+      </li>
+      <li>
+        <a href="https://www.perceptualedge.com/library.php" target="_blank" rel="noopener">[3][4] Stephen Few — Perceptual Edge: Visual Business Intelligence Library</a>
+        <span class="desc">مقالات تخصصی دربارهٔ ادراک بصری، انتخاب نمودار مناسب و پرهیز از خطاهای طراحی داشبوردهای مدیریتی.</span>
+      </li>
+      <li>
+        <a href="https://clauswilke.com/dataviz/" target="_blank" rel="noopener">Claus O. Wilke — Fundamentals of Data Visualization</a>
+        <span class="desc">راهنمای جامع انتخاب نمودار برای توزیع‌ها، نسبت‌ها، روندهای زمانی و عدم قطعیت در داده‌ها.</span>
+      </li>
+      <li>
+        <a href="https://docs.getdbt.com/best-practices" target="_blank" rel="noopener">dbt Labs — Analytics Engineering Best Practices</a>
+        <span class="desc">الگوهای استاندارد مدل‌سازی لایه‌های داده، تست سطح دانه و مستندسازی متریک‌های محصول در SQL.</span>
+      </li>
+    </ul>
+
+    <p class="small muted">پایان ارائه — برای چاپ یا ذخیره به صورت PDF کلید P را فشار دهید.</p>
+  </div>
+</section>
+
+<!-- NAVIGATION & HINT -->
+<div class="controls" aria-label="کنترل اسلایدها">
+  <button id="prev" type="button">→ قبلی</button>
+  <span id="count">۱ / ۱۴</span>
+  <button id="next" type="button">بعدی ←</button>
+</div>
+<div class="hint">← → جابه‌جایی · F تمام‌صفحه · P چاپ/PDF</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var countEl = document.getElementById('count');
+  var progressEl = document.getElementById('progress');
+  var current = 0;
+  var total = slides.length;
+
+  function toPersianDigits(num) {
+    try {
+      return Number(num).toLocaleString('fa-IR');
+    } catch (e) {
+      var map = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(num).replace(/\d/g, function (d) {
+        return map[Number(d)];
+      });
+    }
+  }
+
+  function textOf(el) {
+    if (!el) return '';
+    var clone = el.cloneNode(true);
+    var brs = clone.querySelectorAll('br');
+    for (var i = 0; i < brs.length; i++) {
+      brs[i].replaceWith(' ');
+    }
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function scrollToTop() {
+    if (document.scrollingElement) {
+      document.scrollingElement.scrollTop = 0;
+    }
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {}
+    for (var i = 0; i < slides.length; i++) {
+      slides[i].scrollTop = 0;
+    }
+  }
+
+  function updateTitle(slide) {
+    var heading = slide.classList.contains('title-slide')
+      ? slide.querySelector('.title-box h1')
+      : slide.querySelector('.slide-inner h2');
+    var titleText = textOf(heading);
+    if (titleText) {
+      document.title = titleText;
+    }
+  }
+
+  function showSlide(index) {
+    if (index < 0) index = 0;
+    if (index >= total) index = total - 1;
+    current = index;
+
+    for (var i = 0; i < total; i++) {
+      if (i === current) {
+        slides[i].classList.add('active');
+      } else {
+        slides[i].classList.remove('active');
+      }
+    }
+
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    countEl.textContent = toPersianDigits(current + 1) + ' / ' + toPersianDigits(total);
+    progressEl.style.width = (((current + 1) / total) * 100) + '%';
+
+    updateTitle(slides[current]);
+    scrollToTop();
+  }
+
+  prevBtn.addEventListener('click', function () {
+    showSlide(current - 1);
+  });
+
+  nextBtn.addEventListener('click', function () {
+    showSlide(current + 1);
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(function () {});
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var target = e.target;
+    if (target) {
+      var tag = target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable) {
+        return;
+      }
+      if (e.code === 'Space' && tag === 'BUTTON') {
+        return;
+      }
+    }
+
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.code === 'Space') {
+      e.preventDefault();
+      showSlide(current + 1);
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      showSlide(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      showSlide(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      showSlide(total - 1);
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      toggleFullscreen();
+    } else if (e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      window.print();
+    }
+  });
+
+  var touchStartX = null;
+  var touchStartY = null;
+
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches && e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function (e) {
+    if (touchStartX === null || !e.changedTouches || e.changedTouches.length !== 1) return;
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    touchStartX = null;
+    touchStartY = null;
+
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        showSlide(current + 1);
+      } else {
+        showSlide(current - 1);
+      }
+    }
+  }, { passive: true });
+
+  showSlide(0);
+})();
+</script>
+</body>
+</html>
+
+
