@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel &amp; Power BI Core Concepts</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080c18;
+    --panel: rgba(255,255,255,0.045);
+    --panel-border: rgba(255,255,255,0.10);
+    --text: #e8edf7;
+    --muted: #93a0b8;
+    --excel: #34d399;
+    --pbi: #f2c811;
+    --blue: #60a5fa;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 12% 8%, #14213d 0%, transparent 45%),
+      radial-gradient(circle at 88% 92%, #0d2b2a 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, #0d1426 0%, var(--bg) 70%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Progress bar ---------- */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px;
+    background: rgba(255,255,255,.06); z-index: 30;
+  }
+  .topbar .bar {
+    height: 100%; width: 8.33%;
+    background: linear-gradient(90deg, var(--excel), var(--blue), var(--pbi));
+    transition: width .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ---------- Deck / slides ---------- */
+  .deck { position: relative; height: 100dvh; }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    justify-content: safe center;
+    padding: clamp(30px, 5vh, 60px) clamp(22px, 5vw, 70px);
+    overflow-y: auto;
+    opacity: 0; visibility: hidden;
+    transform: translateY(20px) scale(.985);
+    transition: opacity .45s ease, transform .45s cubic-bezier(.4,0,.2,1), visibility .45s;
+  }
+  .slide.active {
+    opacity: 1; visibility: visible;
+    transform: translateY(0) scale(1);
+  }
+  .slide::-webkit-scrollbar { width: 8px; }
+  .slide::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 8px; }
+
+  .inner { width: 100%; max-width: 1180px; margin: 0 auto; }
+
+  /* ---------- Slide header ---------- */
+  .slide-head { margin-bottom: clamp(16px, 2.6vh, 28px); }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase;
+    padding: 6px 13px; border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .chip.excel  { color: #6ee7b7; background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.38); }
+  .chip.pbi    { color: #f7dc6f; background: rgba(242,200,17,.12); border: 1px solid rgba(242,200,17,.38); }
+  .chip.neutral{ color: #a8b6d0; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+
+  h2 {
+    font-size: clamp(28px, 3.4vw, 44px);
+    font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  }
+
+  .lead {
+    margin-top: 10px;
+    font-size: clamp(14px, 1.45vw, 17.5px);
+    color: var(--muted); line-height: 1.55; max-width: 78ch;
+  }
+
+  /* ---------- Grids ---------- */
+  .grid {
+    display: grid; gap: 18px; align-items: stretch;
+    grid-template-columns: 1.05fr 1fr;
+  }
+  .grid.two   { grid-template-columns: 1fr 1fr; }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+
+  .col { display: flex; flex-direction: column; gap: 18px; }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: clamp(16px, 2.2vh, 22px) clamp(18px, 2vw, 24px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+
+  .card h3 {
+    font-size: 11px; font-weight: 800; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .card h3::before {
+    content: ""; width: 18px; height: 3px; border-radius: 3px;
+    background: var(--blue);
+  }
+  .excel-card h3::before { background: var(--excel); }
+  .pbi-card  h3::before { background: var(--pbi); }
+
+  .card p {
+    font-size: clamp(13px, 1.2vw, 15px);
+    line-height: 1.62; color: #cdd7e8;
+  }
+
+  /* ---------- Bullets ---------- */
+  .bullets { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+  .bullets li {
+    position: relative; padding-left: 22px;
+    font-size: clamp(13px, 1.2vw, 15px);
+    line-height: 1.55; color: #cdd7e8;
+  }
+  .bullets li::before {
+    content: ""; position: absolute; left: 0; top: .58em;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--blue); box-shadow: 0 0 0 3px rgba(96,165,250,.16);
+  }
+  .excel-card .bullets li::before { background: var(--excel); box-shadow: 0 0 0 3px rgba(52,211,153,.16); }
+  .pbi-card   .bullets li::before { background: var(--pbi);   box-shadow: 0 0 0 3px rgba(242,200,17,.16); }
+  .bullets strong { color: #fff; font-weight: 700; }
+
+  /* ---------- Numbered lists ---------- */
+  .num-list { list-style: none; display: flex; flex-direction: column; gap: 13px; counter-reset: item; }
+  .num-list li {
+    counter-increment: item;
+    display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start;
+  }
+  .num-list li::before {
+    content: counter(item);
+    width: 28px; height: 28px; border-radius: 9px;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 800;
+    background: rgba(52,211,153,.15); color: #6ee7b7;
+  }
+  .pbi-list li::before { background: rgba(242,200,17,.15); color: #f7dc6f; }
+  .num-list strong { display: block; font-size: 14.5px; font-weight: 700; color: #fff; }
+  .num-list span   { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+  /* ---------- Code blocks ---------- */
+  .code-card { display: flex; flex-direction: column; }
+  .code-card pre {
+    flex: 1;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: clamp(12px, 1.18vw, 14.5px);
+    line-height: 1.85;
+    overflow-x: auto;
+    padding-left: 16px;
+    border-left: 2px solid rgba(255,255,255,.14);
+    tab-size: 2;
+  }
+  .excel-code pre { color: #a7f3d0; border-left-color: rgba(52,211,153,.45); }
+  .pbi-code   pre { color: #fde68a; border-left-color: rgba(242,200,17,.45); }
+  .cmt { color: #7d8ba3; font-style: italic; }
+
+  /* ---------- Title slide ---------- */
+  .title-slide .inner { max-width: 940px; }
+  .title-slide h1 {
+    font-size: clamp(38px, 5.8vw, 74px);
+    font-weight: 850; letter-spacing: -0.03em; line-height: 1.06;
+    margin: 6px 0 0;
+  }
+  .grad {
+    background: linear-gradient(95deg, #34d399 0%, #60a5fa 50%, #f2c811 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .title-slide .lead { font-size: clamp(15px, 1.6vw, 19px); margin-top: 20px; }
+  .title-chips { display: flex; gap: 10px; margin-bottom: 18px; }
+  .hint {
+    margin-top: 34px; font-size: 13px; color: #6f7c93;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  kbd {
+    font-family: inherit; font-size: 11.5px; font-weight: 700;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+    border-bottom-width: 2px; border-radius: 6px;
+    padding: 3px 8px; color: #b9c6dd;
+  }
+
+  /* ---------- Navigation ---------- */
+  .nav {
+    position: fixed; bottom: 20px; right: 24px; z-index: 40;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.14);
+    color: #cfdaec; font-size: 17px; cursor: pointer;
+    display: grid; place-items: center;
+    transition: background .2s, transform .15s, border-color .2s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.28); }
+  .nav-btn:active { transform: scale(.94); }
+  .counter {
+    font-size: 12.5px; font-weight: 700; color: #8b98b0;
+    font-variant-numeric: tabular-nums; letter-spacing: .04em;
+    min-width: 52px; text-align: center;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .grid, .grid.two, .grid.three { grid-template-columns: 1fr; }
+    .nav { bottom: 14px; right: 14px; }
+    .nav-btn { width: 36px; height: 36px; }
+  }
+  @media (max-height: 640px) {
+    .slide { justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="bar" id="bar"></div></div>
+
+<div class="deck" id="deck">
+
+  <!-- ============ 1. TITLE ============ -->
+  <section class="slide title-slide active">
+    <div class="inner">
+      <div class="title-chips">
+        <span class="chip excel">Excel</span>
+        <span class="chip pbi">Power BI</span>
+      </div>
+      <h1>Excel &amp; Power BI<br><span class="grad">Core Concepts</span></h1>
+      <p class="lead">A practical reference deck — formulas, lookups, PivotTables, Power Query,
+        relationships, DAX, measures, chart selection, and report design.</p>
+      <div class="hint">
+        Navigate with <kbd>←</kbd> <kbd>→</kbd> &nbsp;·&nbsp; <kbd>Space</kbd> &nbsp;·&nbsp; or the buttons
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. AGENDA ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip neutral">Agenda</span>
+        <h2>What We'll Cover</h2>
+        <p class="lead">Two tracks — spreadsheet-level analysis in Excel, then model-driven reporting in Power BI.</p>
+      </header>
+
+      <div class="grid two">
+        <div class="card excel-card">
+          <h3>Excel Track</h3>
+          <ol class="num-list">
+            <li><div><strong>Main Formulas</strong><span>Aggregation, conditional logic, text cleaning</span></div></li>
+            <li><div><strong>Lookup</strong><span>VLOOKUP · XLOOKUP · INDEX/MATCH</span></div></li>
+            <li><div><strong>Pivot Table</strong><span>Interactive summarization &amp; drill-down</span></div></li>
+            <li><div><strong>Power Query</strong><span>ETL and repeatable data preparation</span></div></li>
+          </ol>
+        </div>
+
+        <div class="card pbi-card">
+          <h3>Power BI Track</h3>
+          <ol class="num-list pbi-list">
+            <li><div><strong>Relationships</strong><span>One-to-many, star schema, cross-filter</span></div></li>
+            <li><div><strong>DAX</strong><span>Calculated columns vs. measures, filter context</span></div></li>
+            <li><div><strong>Measures</strong><span>Simple and compound aggregations</span></div></li>
+            <li><div><strong>Chart Types</strong><span>Matching the visual to the question</span></div></li>
+            <li><div><strong>Visualization</strong><span>Hierarchy, clarity, consistency, context</span></div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. EXCEL — MAIN FORMULAS ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip excel">Excel</span>
+        <h2>Main Formulas</h2>
+        <p class="lead">Core functions for aggregation, conditional logic, and text manipulation.</p>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <div class="card excel-card">
+            <h3>Key Concepts</h3>
+            <p><strong>SUM</strong> and <strong>AVERAGE</strong> calculate totals and means, while
+              <strong>SUMIF</strong> / <strong>COUNTIF</strong> apply conditions to those calculations.
+              Text functions like <strong>TRIM</strong>, <strong>CONCAT</strong>, and <strong>TEXTJOIN</strong>
+              are essential for cleaning data before analysis.</p>
+          </div>
+          <div class="card excel-card">
+            <h3>Best Practices</h3>
+            <ul class="bullets">
+              <li>Clean data first with <strong>TRIM</strong> to prevent broken lookups.</li>
+              <li>Use <strong>structured references</strong> (Excel Tables) so formulas auto-expand with new data.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card code-card excel-code">
+          <h3>Examples / Syntax</h3>
+<pre><code>=SUM(A1:A10)
+
+=AVERAGE(B2:B20)
+
+=SUMIF(C2:C100, "North", D2:D100)
+
+=TRIM(A2)   <span class="cmt">' remove extra spaces</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. EXCEL — LOOKUP ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip excel">Excel</span>
+        <h2>Lookup</h2>
+        <p class="lead">Search for a value in one range and return a corresponding value from another.</p>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <div class="card excel-card">
+            <h3>Key Concepts</h3>
+            <p><strong>VLOOKUP</strong> searches left-to-right. <strong>XLOOKUP</strong> (modern Excel) can
+              search in any direction and handles errors more gracefully.
+              <strong>INDEX/MATCH</strong> is a flexible, non-directional alternative.</p>
+          </div>
+          <div class="card excel-card">
+            <h3>Best Practices</h3>
+            <ul class="bullets">
+              <li>Prefer <strong>XLOOKUP</strong> over VLOOKUP for new work.</li>
+              <li>It defaults to <strong>exact match</strong>, can look left, and has a built-in
+                <strong>"not found"</strong> argument.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card code-card excel-code">
+          <h3>Examples / Syntax</h3>
+<pre><code>=VLOOKUP(A2, Products!A:E, 4, FALSE)
+
+=XLOOKUP(A2, Products!A:A, Products!B:B, "Not Found")
+
+=INDEX(ReturnRange, MATCH(LookupValue, LookupRange, 0))</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. EXCEL — PIVOT TABLE ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip excel">Excel</span>
+        <h2>Pivot Table</h2>
+        <p class="lead">An interactive tool to quickly summarize, analyze, and explore large datasets.</p>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <div class="card excel-card">
+            <h3>Key Concepts</h3>
+            <p>Drag fields to <strong>rows</strong>, <strong>columns</strong>, <strong>values</strong>, and
+              <strong>filters</strong> to aggregate data (sum, count, average) by categories and subcategories.
+              PivotTables allow drilling down into summary details and applying sorting / filtering.</p>
+          </div>
+          <div class="card excel-card">
+            <h3>Best Practices</h3>
+            <ul class="bullets">
+              <li>Base the PivotTable on an <strong>Excel Table</strong> (<kbd>Ctrl</kbd>+<kbd>T</kbd>).</li>
+              <li>When new data is added the source auto-expands — you only need to click <strong>Refresh</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card code-card excel-code">
+          <h3>Examples / Syntax</h3>
+<pre><code>Insert &gt; PivotTable
+
+Rows     = Product Category
+Columns  = Month
+Values   = Sum of Revenue
+
+<span class="cmt">' drill down into any summary cell for detail</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. EXCEL — POWER QUERY ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip excel">Excel</span>
+        <h2>Power Query</h2>
+        <p class="lead">A data transformation and preparation engine (ETL) built into Excel.</p>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <div class="card excel-card">
+            <h3>Key Concepts</h3>
+            <p>Connects to <strong>30+ sources</strong>, cleans and reshapes data via a visual interface, and
+              records steps as a repeatable query that can be refreshed. No coding required for most workflows,
+              though the underlying logic is the <strong>M language</strong>.</p>
+          </div>
+          <div class="card excel-card">
+            <h3>Notes</h3>
+            <ul class="bullets">
+              <li>Best for data prep up to about <strong>1 million rows</strong>.</li>
+              <li>For larger volumes or scheduled cloud refresh, move the same query logic to <strong>Power BI</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card code-card excel-code">
+          <h3>Examples / Syntax</h3>
+<pre><code>Get Data &gt; From File / Database
+
+Common steps:
+  Remove Columns
+  Filter Rows
+  Change Type
+  Merge Queries
+
+<span class="cmt">' query is saved → one-click refresh</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. POWER BI — RELATIONSHIPS ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip pbi">Power BI</span>
+        <h2>Relationships</h2>
+        <p class="lead">Relationships connect tables in the data model, enabling filters to propagate from one table to another.</p>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <div class="card pbi-card">
+            <h3>Key Concepts</h3>
+            <p>The most common and preferred type is <strong>One-to-Many (1:*)</strong> — the "one" side
+              (dimension / lookup table) has unique values and the "many" side (fact table) has duplicates.
+              <strong>Cross-filter direction</strong> controls whether filters flow only one way
+              (<em>Single</em>) or both ways (<em>Both</em>).</p>
+          </div>
+          <div class="card pbi-card">
+            <h3>Best Practices</h3>
+            <ul class="bullets">
+              <li>Apply <strong>star schema</strong> design: dimensions (Products, Customers, Date) on the
+                "one" side, facts (Sales) on the "many" side.</li>
+              <li>Avoid <strong>bidirectional</strong> filters unless absolutely necessary.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card code-card pbi-code">
+          <h3>Examples / Syntax</h3>
+<pre><code>Model view → drag a key column
+(e.g. ProductID) from one table to
+the matching column in another.
+
+Power BI auto-detects cardinality.
+
+<span class="cmt">-- Sales[ProductID]  →  Products[ProductID]
+--   many : one</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8. POWER BI — DAX ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip pbi">Power BI</span>
+        <h2>DAX</h2>
+        <p class="lead">Data Analysis Expressions — the formula language for Power BI.</p>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <div class="card pbi-card">
+            <h3>Key Concepts</h3>
+            <p>Used to create <strong>calculated columns</strong> (computed row-by-row at refresh) and
+              <strong>measures</strong> (computed dynamically at query time based on filter context).
+              Key concepts include <strong>filter context</strong> (how slicers and visuals filter data)
+              and <strong>iterator functions</strong> like <strong>SUMX</strong>.</p>
+          </div>
+          <div class="card pbi-card">
+            <h3>Best Practices</h3>
+            <ul class="bullets">
+              <li>Use <strong>measures</strong> for aggregations (totals, ratios, YoY growth) — efficient and
+                responsive to slicers.</li>
+              <li>Use calculated columns <strong>sparingly</strong> — only for static labels, bands, or
+                slicer categories — as they increase model size.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card code-card pbi-code">
+          <h3>Examples / Syntax</h3>
+<pre><code>Profit = Sales[Revenue] - Sales[Cost]
+<span class="cmt">-- calculated column · row context</span>
+
+Total Sales = SUM(Sales[Sales Amount])
+<span class="cmt">-- measure · filter context</span>
+
+SUMX(Sales, Sales[Quantity] * Sales[UnitPrice])
+<span class="cmt">-- iterator function</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9. POWER BI — MEASURES ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip pbi">Power BI</span>
+        <h2>Measures</h2>
+        <p class="lead">A DAX formula that returns a single aggregated value.</p>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <div class="card pbi-card">
+            <h3>Key Concepts</h3>
+            <p>Unlike calculated columns, measures are <strong>not stored</strong> in the model — they are
+              calculated on the fly based on the filter context of the visual.
+              <strong>Simple measures</strong> aggregate one column (SUM, COUNT, DISTINCTCOUNT), while
+              <strong>compound measures</strong> reference other measures
+              (e.g. Profit = Revenue − Cost).</p>
+          </div>
+          <div class="card pbi-card">
+            <h3>Best Practices</h3>
+            <ul class="bullets">
+              <li>Measures are the <strong>preferred</strong> way to perform calculations in Power BI.</li>
+              <li>They are reusable across reports, improve performance, and automatically respect user
+                interactions like slicer selections.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card code-card pbi-code">
+          <h3>Examples / Syntax</h3>
+<pre><code>Revenue = SUM(Sales[Sales Amount])
+
+Order Count = DISTINCTCOUNT('Sales Order'[Sales Order])
+
+Profit = [Revenue] - [Cost]
+
+<span class="cmt">-- compound measure → references other measures</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10. POWER BI — CHART TYPES ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip pbi">Power BI</span>
+        <h2>Chart Types</h2>
+        <p class="lead">Each visual suits a specific analytical purpose.</p>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <div class="card pbi-card">
+            <h3>Key Concepts</h3>
+            <ul class="bullets">
+              <li><strong>Comparison</strong> — bar / column charts (categories, rankings)</li>
+              <li><strong>Trend</strong> — line charts (time series)</li>
+              <li><strong>Composition</strong> — pie / donut charts (parts of a whole, max 5–7 slices)</li>
+              <li><strong>Relationship</strong> — scatter plots (correlation between two measures)</li>
+              <li><strong>Part-to-whole</strong> — stacked bar / column charts</li>
+            </ul>
+          </div>
+          <div class="card pbi-card">
+            <h3>Best Practices</h3>
+            <ul class="bullets">
+              <li>Match the chart to the question: <strong>bar</strong> for comparison, <strong>line</strong>
+                for trends, <strong>pie</strong> only for simple composition with few categories.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card code-card pbi-code">
+          <h3>Examples</h3>
+<pre><code>Bar Chart     →  Sales by Product Category
+Line Chart    →  Monthly Revenue Trend
+Pie Chart     →  Market Share by Region
+                 (3–5 slices)
+Scatter Plot  →  Ad Spend vs. Revenue
+
+<span class="cmt">-- each visual answers a different question</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 11. POWER BI — VISUALIZATION ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip pbi">Power BI</span>
+        <h2>Visualization</h2>
+        <p class="lead">Effective visualization goes beyond choosing a chart type.</p>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <div class="card pbi-card">
+            <h3>Key Concepts</h3>
+            <ul class="bullets">
+              <li><strong>Information hierarchy</strong> — KPIs top-left, supporting details in the body,
+                filters in sidebars</li>
+              <li><strong>Clarity</strong> — every element has a purpose</li>
+              <li><strong>Consistency</strong> — styling, colors, interactions</li>
+              <li><strong>Context</strong> — titles, labels, and sufficient data to interpret values correctly</li>
+            </ul>
+          </div>
+          <div class="card pbi-card">
+            <h3>Best Practices</h3>
+            <ul class="bullets">
+              <li>Start bar / column axes at <strong>zero</strong> for accurate comparison.</li>
+              <li>Limit bar charts to <strong>7–10 categories</strong> for readability.</li>
+              <li>Sort categories by value (descending) to guide the viewer's eye.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card code-card pbi-code">
+          <h3>Layout Pattern</h3>
+<pre><code>┌─────────────────────────────────┐
+│  HEADER   Title + KPI cards     │
+├─────────────────────────────────┤
+│  BODY     Primary visual        │
+│           + supporting visuals  │
+├─────────────────────────────────┤
+│  FOOTER   Filters · Notes       │
+└─────────────────────────────────┘</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 12. SUMMARY ============ -->
+  <section class="slide">
+    <div class="inner">
+      <header class="slide-head">
+        <span class="chip neutral">Summary</span>
+        <h2>Six Rules of Thumb</h2>
+        <p class="lead">The shortest path from raw data to a trustworthy report.</p>
+      </header>
+
+      <div class="grid three">
+        <div class="card excel-card">
+          <h3>01 · Prepare</h3>
+          <p>Clean with <strong>TRIM</strong>, transform with <strong>Power Query</strong>, and keep every step repeatable.</p>
+        </div>
+        <div class="card excel-card">
+          <h3>02 · Lookup</h3>
+          <p>Prefer <strong>XLOOKUP</strong> — exact match by default, looks left, handles "not found".</p>
+        </div>
+        <div class="card pbi-card">
+          <h3>03 · Model</h3>
+          <p><strong>Star schema</strong>: dimensions on the "one" side, facts on the "many" side.</p>
+        </div>
+        <div class="card pbi-card">
+          <h3>04 · Calculate</h3>
+          <p><strong>Filter context</strong> drives everything; use <strong>SUMX</strong> for row-by-row iteration.</p>
+        </div>
+        <div class="card pbi-card">
+          <h3>05 · Measure</h3>
+          <p>Measures over calculated columns — reusable, fast, and slicer-aware.</p>
+        </div>
+        <div class="card pbi-card">
+          <h3>06 · Visualize</h3>
+          <p>Bar = comparison, line = trend, pie = small composition only.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ NAVIGATION ============ -->
+<div class="nav">
+  <span class="counter" id="counter">1 / 12</span>
+  <button class="nav-btn" id="prev" aria-label="Previous slide">←</button>
+  <button class="nav-btn" id="next" aria-label="Next slide">→</button>
+</div>
+
+<script>
+  const slides  = Array.from(document.querySelectorAll('.slide'));
+  const bar     = document.getElementById('bar');
+  const counter = document.getElementById('counter');
+  let index = 0;
+
+  function show(n) {
+    index = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === index));
+    bar.style.width = ((index + 1) / slides.length * 100) + '%';
+    counter.textContent = (index + 1) + ' / ' + slides.length;
+    slides[index].scrollTop = 0;
+  }
+
+  const next = () => show(index + 1);
+  const prev = () => show(index - 1);
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+
+  document.addEventListener('keydown', (e) => {
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+      case 'PageDown':
+      case ' ':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+      case 'PageUp':
+        e.preventDefault(); prev(); break;
+      case 'Home':
+        e.preventDefault(); show(0); break;
+      case 'End':
+        e.preventDefault(); show(slides.length - 1); break;
+    }
+  });
+
+  // Touch swipe
+  let touchX = null;
+  document.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 55) (dx < 0 ? next : prev)();
+    touchX = null;
+  }, { passive: true });
+
+  show(0);
+</script>
+</body>
+</html>
